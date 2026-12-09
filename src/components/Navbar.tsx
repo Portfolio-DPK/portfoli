@@ -3,9 +3,11 @@ import { motion } from 'framer-motion';
 import { scrollToId } from '../lib/smooth';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useMusic } from '../lib/music';
+import { useLang, type Lang } from '../lib/i18n';
+import { ui } from '../data/localized';
 
 interface NavItem {
-  label: string;
+  label: 'home' | 'about' | 'portfolio' | 'contact';
   /** element to scroll to when clicked */
   target: string;
   /** sections (in page order) that make this item active */
@@ -13,10 +15,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Home', target: 'home', sections: ['home'] },
-  { label: 'About', target: 'about', sections: ['about'] },
-  { label: 'Portfolio', target: 'portfolio-showcase', sections: ['portofolio', 'gallery'] },
-  { label: 'Contact', target: 'contact', sections: ['contact'] },
+  { label: 'home', target: 'home', sections: ['home'] },
+  { label: 'about', target: 'about', sections: ['about'] },
+  { label: 'portfolio', target: 'portfolio-showcase', sections: ['portofolio', 'gallery'] },
+  { label: 'contact', target: 'contact', sections: ['contact'] },
 ];
 
 const trackedSections = ['home', 'about', 'portofolio', 'gallery', 'contact'];
@@ -89,7 +91,42 @@ const Mascot: React.FC = () => {
   );
 };
 
+/** VI / EN switch: floats bottom-right on phones, top-right on larger screens. */
+const LangSwitch: React.FC<{ lang: Lang; setLang: (l: Lang) => void; light: boolean }> = ({ lang, setLang, light }) => (
+  <div
+    role="group"
+    aria-label={ui.lang.label[lang]}
+    className={`pointer-events-auto fixed bottom-4 right-3 sm:bottom-auto sm:top-[42px] sm:right-6 flex items-center gap-0.5 rounded-full p-1 backdrop-blur-md transition-colors duration-300 ${
+      light ? 'bg-white shadow-[0_12px_32px_rgba(15,23,42,.14)] border border-gray-200' : 'bg-[#0b1020]/80 border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,.35)]'
+    }`}
+  >
+    {(['vi', 'en'] as const).map((l) => {
+      const on = l === lang;
+      return (
+        <button
+          key={l}
+          onClick={() => setLang(l)}
+          aria-pressed={on}
+          className={`relative h-8 min-w-[40px] rounded-full px-3 text-[12px] font-extrabold tracking-wide transition-colors ${
+            on ? 'text-white' : light ? 'text-gray-500 hover:text-blue-600' : 'text-white/70 hover:text-white'
+          }`}
+        >
+          {on && (
+            <motion.span
+              layoutId="lang-pill"
+              className="absolute inset-0 rounded-full bg-[#2563eb] shadow-[0_0_16px_rgba(37,99,235,.5)]"
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            />
+          )}
+          <span className="relative">{l === 'vi' ? 'VI' : 'EN'}</span>
+        </button>
+      );
+    })}
+  </div>
+);
+
 export const Navbar: React.FC = () => {
+  const { lang, setLang } = useLang();
   const music = useMusic();
   const [active, setActive] = useState(0);
   const [light, setLight] = useState(false);
@@ -193,7 +230,7 @@ export const Navbar: React.FC = () => {
                   itemRefs.current[i] = el;
                 }}
                 onClick={() => go(i)}
-                className={`relative rounded-full px-3 sm:px-6 h-10 text-[12px] sm:text-[14px] font-bold transition-colors duration-300 ${
+                className={`relative rounded-full px-2.5 sm:px-6 h-10 text-[12px] sm:text-[14px] font-bold transition-colors duration-300 ${
                   isActive ? 'text-white' : light ? 'text-gray-800 hover:text-blue-600' : 'text-white hover:text-blue-300'
                 }`}
               >
@@ -204,7 +241,7 @@ export const Navbar: React.FC = () => {
                     transition={{ type: 'spring', stiffness: 320, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10">{item.label}</span>
+                <span className="relative z-10">{ui.nav[item.label][lang]}</span>
               </button>
             );
           })}
@@ -223,6 +260,8 @@ export const Navbar: React.FC = () => {
           </button>
         </nav>
       </motion.div>
+
+      <LangSwitch lang={lang} setLang={setLang} light={light} />
     </header>
   );
 };

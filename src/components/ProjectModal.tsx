@@ -5,6 +5,8 @@ import { X, ExternalLink, Check, Calendar, User, Lightbulb, ArrowUpRight, FileTe
 import type { ProjectItem } from '../data/projects';
 import { GithubIcon } from './SocialIcons';
 import { setPageScrollLocked } from '../lib/smooth';
+import { useLang } from '../lib/i18n';
+import { ui } from '../data/localized';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -17,6 +19,8 @@ interface ProjectModalProps {
  * shown inside a little browser frame (it is the main proof of the work, so it gets the most room).
  */
 export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
+  const { lang } = useLang();
+  const m = ui.modal;
   const open = !!project;
   const [zoom, setZoom] = useState<{ src: string; caption: string } | null>(null);
   const zoomRef = useRef(zoom);
@@ -73,7 +77,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           <button
             onClick={onClose}
             className="absolute right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-gray-700 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white hover:text-[#2563eb]"
-            aria-label="Đóng cửa sổ"
+            aria-label={m.close[lang]}
           >
             <X className="h-5 w-5" />
           </button>
@@ -91,15 +95,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 </div>
                 {project.liveUrl ? (
                   <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="group relative block aspect-[16/9] overflow-hidden bg-gray-100">
-                    <img src={project.image} alt={`Giao diện ${project.title}`} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <img src={project.image} alt={`${m.uiAlt[lang]} ${project.title}`} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
                     <span className="absolute inset-0 grid place-items-center bg-[#0b1020]/0 transition-colors duration-300 group-hover:bg-[#0b1020]/45">
                       <span className="inline-flex translate-y-2 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#2563eb] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                        Mở trang web <ArrowUpRight className="h-4 w-4" />
+                        {m.open[lang]} <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </span>
                   </a>
                 ) : (
-                  <img src={project.image} alt={`Giao diện ${project.title}`} className="aspect-[16/9] w-full object-cover object-top" />
+                  <img src={project.image} alt={`${m.uiAlt[lang]} ${project.title}`} className="aspect-[16/9] w-full object-cover object-top" />
                 )}
               </div>
             </div>
@@ -125,14 +129,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
 
               {/* overview */}
               <section className="space-y-2.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">Tổng quan</h4>
+                <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">{m.overview[lang]}</h4>
                 <p className="text-[15px] leading-7 text-gray-600">{project.longDescription || project.description}</p>
               </section>
 
               {/* highlights */}
               {project.features.length > 0 && (
                 <section className="space-y-3">
-                  <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">Điểm nổi bật</h4>
+                  <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">{m.highlights[lang]}</h4>
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {project.features.map((f, i) => (
                       <li key={i} className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5 text-[13.5px] leading-6 text-gray-700">
@@ -153,7 +157,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                     <Lightbulb className="h-5 w-5" />
                   </span>
                   <div className="space-y-1">
-                    <h4 style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="text-sm font-extrabold text-gray-900">Thách thức &amp; cách giải quyết</h4>
+                    <h4 style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="text-sm font-extrabold text-gray-900">{m.challenge[lang]}</h4>
                     <p className="text-[14px] leading-6 text-gray-600">{project.challenges}</p>
                   </div>
                 </section>
@@ -163,8 +167,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {project.gallery && project.gallery.length > 0 && (
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">Tài liệu phân tích</h4>
-                    <span className="text-xs text-gray-400">Bấm vào ảnh để xem rõ</span>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">{m.docs[lang]}</h4>
+                    <span className="text-xs text-gray-400">{m.zoomHint[lang]}</span>
                   </div>
                   <ul className="grid gap-4 sm:grid-cols-2">
                     {project.gallery.map((g) => (
@@ -191,7 +195,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* skills shown */}
               {project.tags.length > 0 && (
                 <section className="space-y-2.5">
-                  <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">Kỹ năng thể hiện</h4>
+                  <h4 className="text-[11px] font-bold uppercase tracking-[.16em] text-gray-400">{m.skills[lang]}</h4>
                   <div className="flex flex-wrap gap-2">
                     {project.tags.map((tag) => (
                       <span key={tag} className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-bold text-gray-600">
@@ -215,7 +219,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                   className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(37,99,235,.35)] transition hover:-translate-y-0.5 hover:bg-[#1d4ed8]"
                 >
                   <FileText className="h-4 w-4" />
-                  Xem báo cáo (PDF)
+                  {m.report[lang]}
                 </a>
               )}
               {project.githubUrl && (
@@ -226,7 +230,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                   className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-700 transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md"
                 >
                   <GithubIcon className="h-4 w-4" />
-                  Mã nguồn GitHub
+                  {m.github[lang]}
                 </a>
               )}
               {project.liveUrl && (
@@ -236,7 +240,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(37,99,235,.35)] transition hover:-translate-y-0.5 hover:bg-[#1d4ed8]"
                 >
-                  Xem trang web
+                  {m.live[lang]}
                   <ExternalLink className="h-4 w-4" />
                 </a>
               )}
@@ -256,7 +260,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             <button
               onClick={() => setZoom(null)}
               className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-gray-700 shadow-md transition hover:scale-105 hover:text-[#2563eb]"
-              aria-label="Đóng ảnh"
+              aria-label={m.closeImg[lang]}
             >
               <X className="h-5 w-5" />
             </button>

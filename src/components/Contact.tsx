@@ -3,7 +3,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react';
-import { profileData } from '../data/profile';
+import { getProfile, ui } from '../data/localized';
+import { useLang } from '../lib/i18n';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,6 +28,9 @@ const iconFor = (name: string) => {
 };
 
 export const Contact: React.FC = () => {
+  const { lang } = useLang();
+  const profileData = getProfile(lang);
+  const c = ui.contact;
   const root = useRef<HTMLElement>(null);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<Status>('idle');
@@ -89,13 +93,13 @@ export const Contact: React.FC = () => {
       style={{ fontFamily: 'Arial, sans-serif' }}
     >
       <h2 data-card className="mb-10 text-center text-4xl font-extrabold text-gray-800 sm:text-5xl">
-        Let&apos;s Connect
+        {c.title[lang]}
       </h2>
 
       <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
         {/* find me */}
         <div data-card className="rounded-[28px] bg-white p-8 shadow-[0_20px_50px_rgba(15,23,42,.1)]">
-          <h3 className="mb-1 text-2xl font-extrabold">Find Me</h3>
+          <h3 className="mb-1 text-2xl font-extrabold">{c.find[lang]}</h3>
           <p className="mb-4 flex items-center gap-1.5 text-sm text-gray-500">
             <MapPin className="h-4 w-4" /> {profileData.contactInfo.location}
           </p>
@@ -122,40 +126,40 @@ export const Contact: React.FC = () => {
 
         {/* message form */}
         <form data-card onSubmit={submit} className="rounded-[28px] bg-white p-8 shadow-[0_20px_50px_rgba(15,23,42,.1)] sm:p-10">
-          <h3 className="mb-1 text-2xl font-extrabold">Send me a message</h3>
-          <p className="mb-6 text-sm leading-6 text-gray-500">Have an opportunity or a question? Leave a note and I&apos;ll reply as soon as I can.</p>
+          <h3 className="mb-1 text-2xl font-extrabold">{c.send[lang]}</h3>
+          <p className="mb-6 text-sm leading-6 text-gray-500">{c.sendText[lang]}</p>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold" htmlFor="c-name">Your name</label>
-              <input id="c-name" value={form.name} onChange={set('name')} placeholder="Jane Nguyen" autoComplete="name" className={field} />
+              <label className="mb-2 block text-sm font-semibold" htmlFor="c-name">{c.name[lang]}</label>
+              <input id="c-name" value={form.name} onChange={set('name')} placeholder={c.namePh[lang]} autoComplete="name" className={field} />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-semibold" htmlFor="c-email">Your email</label>
+              <label className="mb-2 block text-sm font-semibold" htmlFor="c-email">{c.email[lang]}</label>
               <input id="c-email" type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" className={field} />
             </div>
           </div>
 
-          <label className="mb-2 mt-5 block text-sm font-semibold" htmlFor="c-msg">Message</label>
-          <textarea id="c-msg" value={form.message} onChange={set('message')} rows={6} placeholder="Write your message..." className={`${field} resize-none`} required />
+          <label className="mb-2 mt-5 block text-sm font-semibold" htmlFor="c-msg">{c.message[lang]}</label>
+          <textarea id="c-msg" value={form.message} onChange={set('message')} rows={6} placeholder={c.messagePh[lang]} className={`${field} resize-none`} required />
 
           <button
             type="submit"
             disabled={status === 'sending'}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563eb] py-3.5 text-[15px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#1d4ed8] active:translate-y-0 disabled:opacity-60"
           >
-            <Send className="h-4 w-4" /> {status === 'sending' ? 'Sending...' : 'Send message'}
+            <Send className="h-4 w-4" /> {status === 'sending' ? c.sending[lang] : c.submit[lang]}
           </button>
 
           <div aria-live="polite" className="mt-4 min-h-[24px] text-sm">
             {status === 'sent' && (
               <p className="flex items-center gap-2 font-semibold text-emerald-600">
-                <CheckCircle2 className="h-4 w-4" /> {FORMSPREE_ID ? 'Thanks! Your message has been sent.' : 'Your mail app should open with the message ready to send.'}
+                <CheckCircle2 className="h-4 w-4" /> {FORMSPREE_ID ? c.sentApi[lang] : c.sentMail[lang]}
               </p>
             )}
             {status === 'error' && (
               <p className="font-semibold text-rose-600">
-                Something went wrong. Please email me directly at{' '}
+                {c.error[lang]}{' '}
                 <a className="underline" href={`mailto:${to}`}>{to}</a>.
               </p>
             )}
@@ -164,7 +168,7 @@ export const Contact: React.FC = () => {
       </div>
 
       <footer className="mt-16 border-t border-gray-300/70 pt-6 text-center text-sm text-gray-600">
-        © {new Date().getFullYear()} <span className="font-semibold text-gray-800">{profileData.name}</span>. All Rights Reserved.
+        © {new Date().getFullYear()} <span className="font-semibold text-gray-800">{profileData.name}</span>. {c.rights[lang]}
       </footer>
     </section>
   );

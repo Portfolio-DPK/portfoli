@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Award, ChevronLeft, ChevronRight, Code2, Hourglass, Trophy } from 'lucide-react';
-import { showcaseAwards, showcaseCertificates, showcaseProjects } from '../data/showcase';
+import { showcaseAwards, showcaseCertificates } from '../data/showcase';
+import { getProjects, ui } from '../data/localized';
+import { useLang } from '../lib/i18n';
 import type { ProjectItem } from '../data/projects';
 import type { CertificateItem } from '../data/certificates';
 import { ProjectModal } from './ProjectModal';
@@ -13,11 +15,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 type TabId = 'projects' | 'certificates' | 'awards';
 
-const tabs: { id: TabId; label: string; icon: React.ReactNode; emptyTitle: string; empty: string }[] = [
-  { id: 'projects', label: 'Projects', icon: <Code2 className="w-5 h-5" />, emptyTitle: 'Sắp cập nhật', empty: 'Các dự án sẽ được cập nhật sớm.' },
-  { id: 'certificates', label: 'Certificates', icon: <Award className="w-5 h-5" />, emptyTitle: 'TOEIC', empty: 'To be continued...' },
-  { id: 'awards', label: 'Awards', icon: <Trophy className="w-5 h-5" />, emptyTitle: 'Sắp cập nhật', empty: 'Giải thưởng sẽ được cập nhật sau.' },
-];
+const tabIcons: Record<TabId, React.ReactNode> = {
+  projects: <Code2 className="w-5 h-5" />,
+  certificates: <Award className="w-5 h-5" />,
+  awards: <Trophy className="w-5 h-5" />,
+};
+const tabIds: TabId[] = ['projects', 'certificates', 'awards'];
+const emptyOf = { projects: ui.showcase.emptyProjects, certificates: ui.showcase.emptyCerts, awards: ui.showcase.emptyAwards };
 
 interface Card {
   key: string;
@@ -28,10 +32,13 @@ interface Card {
 }
 
 export const PortfolioShowcase: React.FC = () => {
+  const { lang } = useLang();
+  const projects = getProjects(lang);
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<TabId>('projects');
-  const [project, setProject] = useState<ProjectItem | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const project: ProjectItem | null = projects.find((p) => p.id === projectId) ?? null;
   const [certificate, setCertificate] = useState<CertificateItem | null>(null);
 
   useLayoutEffect(() => {
@@ -62,7 +69,7 @@ export const PortfolioShowcase: React.FC = () => {
 
   const cards: Card[] =
     tab === 'projects'
-      ? showcaseProjects.map((p) => ({ key: p.id, title: p.title, text: p.description, image: p.image, open: () => setProject(p) }))
+      ? projects.map((p) => ({ key: p.id, title: p.title, text: p.description, image: p.image, open: () => setProjectId(p.id) }))
       : tab === 'certificates'
         ? showcaseCertificates.map(asCert)
         : showcaseAwards.map(asCert);
@@ -75,7 +82,7 @@ export const PortfolioShowcase: React.FC = () => {
 
   // with only a couple of cards they sit centred and need no arrows
   const many = cards.length > 2;
-  const emptyInfo = tabs.find((t) => t.id === tab)!;
+  const emptyInfo = emptyOf[tab];
 
   return (
     <section
@@ -85,20 +92,20 @@ export const PortfolioShowcase: React.FC = () => {
       style={{ fontFamily: 'Arial, sans-serif' }}
     >
       <h2 data-lift className="text-center text-4xl sm:text-5xl font-extrabold text-gray-800">
-        Portfolio
+        {ui.showcase.title[lang]}
       </h2>
 
       <div data-lift className="mx-auto mt-8 w-[min(768px,92vw)] rounded-2xl bg-white p-[10px] shadow-[0_16px_40px_rgba(15,23,42,.1)]">
         <div className="grid grid-cols-3 gap-1" role="tablist">
-          {tabs.map((t) => {
-            const on = t.id === tab;
+          {tabIds.map((id) => {
+            const on = id === tab;
             return (
               <button
-                key={t.id}
+                key={id}
                 role="tab"
                 aria-selected={on}
                 onClick={() => {
-                  setTab(t.id);
+                  setTab(id);
                   track.current?.scrollTo({ left: 0 });
                 }}
                 className={`relative flex flex-col items-center gap-1.5 rounded-xl py-3.5 text-[15px] font-bold transition-colors ${
@@ -112,8 +119,8 @@ export const PortfolioShowcase: React.FC = () => {
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}
-                <span className="relative">{t.icon}</span>
-                <span className="relative">{t.label}</span>
+                <span className="relative">{tabIcons[id]}</span>
+                <span className="relative">{ui.showcase.tabs[id][lang]}</span>
               </button>
             );
           })}
@@ -134,8 +141,8 @@ export const PortfolioShowcase: React.FC = () => {
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#2563eb]/10 text-[#2563eb]">
                   <Hourglass className="h-7 w-7" />
                 </span>
-                <p className="text-2xl font-extrabold tracking-wide text-gray-800">{emptyInfo.emptyTitle}</p>
-                <p className="text-[15px] italic leading-6 text-gray-500">{emptyInfo.empty}</p>
+                <p className="text-2xl font-extrabold tracking-wide text-gray-800">{emptyInfo.t[lang]}</p>
+                <p className="text-[15px] italic leading-6 text-gray-500">{emptyInfo.d[lang]}</p>
               </div>
             ) : (
               <div
@@ -161,7 +168,7 @@ export const PortfolioShowcase: React.FC = () => {
                       onClick={c.open}
                       className="group mt-5 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8]"
                     >
-                      Details <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      {ui.showcase.details[lang]} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </button>
                   </article>
                 ))}
@@ -175,7 +182,7 @@ export const PortfolioShowcase: React.FC = () => {
             <button
               key={side}
               onClick={() => slide(side === 'left' ? -1 : 1)}
-              aria-label={side === 'left' ? 'Previous' : 'Next'}
+              aria-label={side === 'left' ? ui.showcase.prev[lang] : ui.showcase.next[lang]}
               className={`absolute top-1/2 -translate-y-1/2 z-10 grid h-12 w-12 place-items-center rounded-full bg-[#2563eb] text-white shadow-[0_8px_24px_rgba(37,99,235,.45)] transition hover:scale-110 active:scale-95 ${
                 side === 'left' ? 'left-3 sm:left-6' : 'right-3 sm:right-6'
               }`}
@@ -185,7 +192,7 @@ export const PortfolioShowcase: React.FC = () => {
           ))}
       </div>
 
-      <ProjectModal project={project} onClose={() => setProject(null)} />
+      <ProjectModal project={project} onClose={() => setProjectId(null)} />
       <CertificateModal certificate={certificate} onClose={() => setCertificate(null)} />
     </section>
   );

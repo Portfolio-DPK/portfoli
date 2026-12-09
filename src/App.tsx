@@ -11,6 +11,7 @@ import { PortfolioIntro } from './components/PortfolioIntro';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { Contact } from './components/Contact';
 import { MusicProvider } from './lib/music';
+import { LangProvider } from './lib/i18n';
 import { MusicSection } from './components/MusicSection';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
+    <LangProvider>
     <MusicProvider>
     <div className="relative min-h-screen overflow-x-clip selection:bg-blue-600/30">
       <div className="topo-layer" aria-hidden />
@@ -55,6 +57,7 @@ export const App: React.FC = () => {
       </main>
     </div>
     </MusicProvider>
+    </LangProvider>
   );
 };
 

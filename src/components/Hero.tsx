@@ -5,6 +5,8 @@ import { BgLayer, MidLayer, NearLayer, FrontHazeLayer, RoofLayer, Web, Grade } f
 import { SpiderSwitch } from './SpiderSwitch';
 import { WindFX } from './WindFX';
 import { cinematicScrollTo } from '../lib/smooth';
+import { useLang } from '../lib/i18n';
+import { ui } from '../data/localized';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,6 +29,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 export const Hero: React.FC = () => {
+  const { lang } = useLang();
   const root = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
@@ -139,9 +142,9 @@ export const Hero: React.FC = () => {
         <div className="parallax__fade absolute inset-x-0 bottom-0 h-28 md:h-44 bg-gradient-to-t from-[#030712] via-[#030712]/80 to-transparent" />
 
         <h1 className="hero-title pointer-events-none absolute inset-x-0 top-[14%] px-6 text-center text-white font-extrabold uppercase leading-[1.1] tracking-wide text-[clamp(2.2rem,6vw,5.2rem)] drop-shadow-[0_6px_30px_rgba(0,0,0,.5)] opacity-0">
-          Welcome to my
+          {ui.hero[lang][0]}
           <br />
-          Portfolio
+          {ui.hero[lang][1]}
         </h1>
 
         {/* the pull-switch rides in its own layer so it scrolls away with the scene */}

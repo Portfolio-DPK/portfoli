@@ -2,15 +2,16 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Code2, FileText } from 'lucide-react';
-import { profileData } from '../data/profile';
-import { timelineData } from '../data/experience';
+import { cvFor, getProfile, getTimeline, ui } from '../data/localized';
+import { useLang } from '../lib/i18n';
 import { scrollToId } from '../lib/smooth';
 import { ScratchPortrait } from './ScratchPortrait';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Timeline: React.FC<{ title: string; type: 'education' | 'experience' }> = ({ title, type }) => {
-  const items = timelineData.filter((t) => t.type === type);
+  const { lang } = useLang();
+  const items = getTimeline(lang).filter((t) => t.type === type);
   if (items.length === 0) return null;
   return (
     <div data-reveal>
@@ -38,6 +39,9 @@ const Timeline: React.FC<{ title: string; type: 'education' | 'experience' }> = 
 };
 
 export const About: React.FC = () => {
+  const { lang } = useLang();
+  const profileData = getProfile(lang);
+  const timelineData = getTimeline(lang);
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -71,32 +75,24 @@ export const About: React.FC = () => {
       className="relative z-10 text-white px-[5%] lg:px-[10%] pt-16 sm:pt-20 lg:pt-16 pb-16 lg:pb-[10%]"
     >
       <h2 data-reveal className="text-center text-4xl sm:text-5xl font-extrabold mb-20 sm:mb-28">
-        About Me
+        {ui.about.title[lang]}
       </h2>
 
       <div className="grid lg:grid-cols-3 items-center gap-10 lg:gap-6">
         <div data-reveal className="order-2 lg:order-1 text-center lg:text-left">
           <h3 className="font-extrabold leading-[1.08] text-[clamp(2.6rem,5.2vw,4.2rem)]">
-            <span className="text-[#2563eb]">Hi, I&apos;m</span>
+            <span className="text-[#2563eb]">{ui.about.hi[lang]}</span>
             <br />
             {profileData.name}
           </h3>
           <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
             <a
-              href={profileData.cvUrlVi}
+              href={cvFor(lang)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1d4ed8] hover:-translate-y-0.5 active:translate-y-0"
             >
-              <FileText className="w-4 h-4" /> CV Tiếng Việt
-            </a>
-            <a
-              href={profileData.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#2563eb] bg-white/[0.04] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2563eb]/20 hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <FileText className="w-4 h-4" /> CV English
+              <FileText className="w-4 h-4" /> {ui.about.cv[lang]} ({lang === 'vi' ? 'Tiếng Việt' : 'English'})
             </a>
           </div>
         </div>
@@ -114,14 +110,14 @@ export const About: React.FC = () => {
             onClick={() => scrollToId('portfolio-showcase')}
             className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1d4ed8] hover:-translate-y-0.5 active:translate-y-0"
           >
-            <Code2 className="w-4 h-4" /> View Projects
+            <Code2 className="w-4 h-4" /> {ui.about.projects[lang]}
           </button>
         </div>
       </div>
 
       <div className={`mt-24 sm:mt-32 grid gap-14 md:gap-20 ${timelineData.some((t) => t.type === 'experience') ? 'md:grid-cols-2' : 'max-w-2xl mx-auto'}`}>
-        <Timeline title="Education" type="education" />
-        <Timeline title="Experience" type="experience" />
+        <Timeline title={ui.about.education[lang]} type="education" />
+        <Timeline title={ui.about.experience[lang]} type="experience" />
       </div>
     </section>
   );

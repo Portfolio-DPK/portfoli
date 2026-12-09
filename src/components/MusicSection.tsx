@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { cover, tracks, watchUrl } from '../data/music';
 import { useMusic, useMusicTime } from '../lib/music';
+import { useLang } from '../lib/i18n';
+import { ui } from '../data/localized';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,6 +25,7 @@ const Bars: React.FC<{ on: boolean }> = ({ on }) => (
 );
 
 export const MusicSection: React.FC = () => {
+  const { lang } = useLang();
   const root = useRef<HTMLElement>(null);
   const m = useMusic();
   const { time, duration } = useMusicTime();
@@ -50,12 +53,12 @@ export const MusicSection: React.FC = () => {
         {/* copy */}
         <div>
           <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-            A little music.
+            {ui.music.l1[lang]}
             <br />
-            <span className="text-[#3b82f6]">A lot of ideas.</span>
+            <span className="text-[#3b82f6]">{ui.music.l2[lang]}</span>
           </h2>
           <p className="mt-5 max-w-sm text-[15px] leading-7 text-gray-400">
-            Nhạc đồng hành cùng mình mỗi khi làm việc và suy nghĩ. Đây là những bài mình hay nghe nhất.
+            {ui.music.text[lang]}
           </p>
           <a
             href={watchUrl(t.yt)}
@@ -63,7 +66,7 @@ export const MusicSection: React.FC = () => {
             rel="noopener noreferrer"
             className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-gray-200 transition hover:border-[#3b82f6]/60 hover:text-white"
           >
-            Mở trên YouTube <ExternalLink className="h-4 w-4" />
+            {ui.music.youtube[lang]} <ExternalLink className="h-4 w-4" />
           </a>
         </div>
 
@@ -125,7 +128,7 @@ export const MusicSection: React.FC = () => {
                     <span className="grid w-5 place-items-center text-sm text-gray-500">{on ? <Bars on={m.playing} /> : i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-semibold ${on ? 'text-[#60a5fa]' : 'text-white'}`}>{tr.title}</span>
-                      <span className="block truncate text-xs text-gray-500">{bad ? 'Không phát được (video không cho nhúng)' : tr.artist}</span>
+                      <span className="block truncate text-xs text-gray-500">{bad ? ui.music.bad[lang] : tr.artist}</span>
                     </span>
                   </button>
                 </li>
