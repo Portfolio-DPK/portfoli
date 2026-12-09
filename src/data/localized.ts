@@ -18,7 +18,7 @@ const profileEn: ProfileData = {
   about: {
     greeting: "Hello! I'm Đỗ Phúc Khang 👋",
     paragraphs: [
-      'I am a Management Information Systems student, majoring in Digital Business and Artificial Intelligence, at the University of Economics and Law, VNU-HCM (GPA 3.2/4.0). Across three course projects (team leader of a 5-person team in one of them), I produced business analysis documentation (requirements, use cases, BPMN, ERD, business rules), analysed how AI could be applied to business processes, and built demo interfaces myself through vibe coding. I am looking for a Business Analyst internship.',
+      'I am a Management Information Systems student, majoring in Digital Business and Artificial Intelligence, at the University of Economics and Law, VNU-HCM (GPA 3.2/4.0). Across three course projects, I produced business analysis documentation (requirements, use cases, BPMN, ERD, business rules), analysed how AI could be applied to business processes, and built demo interfaces myself through vibe coding. I am looking for a Business Analyst internship.',
       'I am interested in understanding a company’s problem, analysing and clarifying requirements, modelling business processes, and proposing solutions that use data and AI to support better decisions.',
       'Working part-time in a coffee shop during university taught me to deal with customers: drawing out needs, listening, and staying eager to learn.',
     ],

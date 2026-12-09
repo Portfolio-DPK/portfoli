@@ -13,7 +13,7 @@ const initial = (): Lang => {
   } catch {
     /* storage can be blocked: fall through to the default */
   }
-  return 'vi';
+  return 'en';
 };
 
 interface LangCtx {
@@ -21,7 +21,7 @@ interface LangCtx {
   setLang: (l: Lang) => void;
 }
 
-const Ctx = createContext<LangCtx>({ lang: 'vi', setLang: () => {} });
+const Ctx = createContext<LangCtx>({ lang: 'en', setLang: () => {} });
 
 export const LangProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Lang>(initial);

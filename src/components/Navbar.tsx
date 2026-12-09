@@ -100,7 +100,7 @@ const LangSwitch: React.FC<{ lang: Lang; setLang: (l: Lang) => void; light: bool
       light ? 'bg-white shadow-[0_12px_32px_rgba(15,23,42,.14)] border border-gray-200' : 'bg-[#0b1020]/80 border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,.35)]'
     }`}
   >
-    {(['vi', 'en'] as const).map((l) => {
+    {(['en', 'vi'] as const).map((l) => {
       const on = l === lang;
       return (
         <button
